@@ -131,7 +131,7 @@ function initCarousel() {
       <article class="carousel-slide ${idx === 0 ? 'is-active' : ''}" data-slide-index="${idx}" onclick="selectHeroCarouselSlide(${idx})">
         <div class="carousel-slide-media">
           <span class="carousel-slide-badge">${badgeText}</span>
-          <img src="${p.image}" alt="${p.name}">
+          <img src="${p.image}" alt="${p.name}" decoding="async">
         </div>
         <div class="carousel-slide-body">
           <span class="carousel-slide-cat">${p.categoryLabel}</span>
@@ -489,7 +489,7 @@ function renderProducts() {
       ? `<div class="product-delivery-note"><i class="fa-solid fa-truck-fast"></i> <span>Envío gratis • Consultar cobertura</span></div>`
       : '';
 
-    const delayMs = Math.min(index * 40, 240);
+    const delayMs = Math.min(index * 20, 80);
 
     return `
       <article class="col-span-3 col-md-6 col-sm-12 product-card" data-id="${p.id}" data-reveal="up" style="transition-delay: ${delayMs}ms;">
@@ -498,7 +498,7 @@ function renderProducts() {
             ${p.featured ? `<span class="badge-tag badge-popular"><i class="fa-solid fa-fire"></i> ${p.tag || 'Popular'}</span>` : (p.tag ? `<span class="badge-tag">${p.tag}</span>` : '')}
             ${p.freeDelivery ? `<span class="badge-delivery"><i class="fa-solid fa-truck-fast"></i> Envío Gratis</span>` : ''}
           </div>
-          <img src="${p.image}" alt="${p.name}" class="product-img" loading="lazy">
+          <img src="${p.image}" alt="${p.name}" class="product-img" loading="lazy" decoding="async">
           <button type="button" class="btn-quick-view" onclick="openProductModal('${p.id}')">
             Ver Detalles
           </button>
@@ -567,7 +567,7 @@ function renderPopularDates() {
         <i class="fa-solid fa-fire"></i> ${p.tag || 'Tendencia'}
       </div>
       <div class="popular-card-img-wrap">
-        <img src="${p.image}" alt="${p.name}" loading="lazy">
+        <img src="${p.image}" alt="${p.name}" loading="lazy" decoding="async">
       </div>
       <div class="popular-card-body">
         <span class="popular-card-tag">${p.categoryLabel}</span>
@@ -770,7 +770,15 @@ function saveCartToStorage() {
 function loadCartFromStorage() {
   try {
     const saved = localStorage.getItem('loany_cart_v2');
-    cart = saved ? JSON.parse(saved) : [];
+    const parsed = saved ? JSON.parse(saved) : [];
+    cart = Array.isArray(parsed)
+      ? parsed.map(item => ({
+          ...item,
+          image: typeof item.image === 'string'
+            ? item.image.replace(/\.(png|jpe?g)$/i, '.webp')
+            : item.image
+        }))
+      : [];
   } catch (e) {
     cart = [];
   }
@@ -1203,25 +1211,25 @@ const POPULAR_DEMAND_ITEMS = [
     id: 'ramo-adriana',
     title: 'Ramo Adriana en Tendencia',
     text: 'Tulipanes y peonía de corte exclusivo. Oferta especial de S/. 129.90.',
-    image: 'assets/products/ramo-adriana.png'
+    image: 'assets/products/ramo-adriana.webp'
   },
   {
     id: 'ramo-con-cinco-peonias',
     title: 'Ramo de Gala 5 Peonías',
     text: 'Edición exclusiva de 5 peonías importadas. Oferta especial de S/. 349.90.',
-    image: 'assets/products/ramo-con-cinco-peonias.png'
+    image: 'assets/products/ramo-con-cinco-peonias.webp'
   },
   {
     id: 'ramo-buchon-frase',
     title: 'Ramo Buchón con Frase Personalizada',
     text: '25 rosas de exportación con mensaje grabado en cinta.',
-    image: 'assets/products/ramo-buchon-frase.png'
+    image: 'assets/products/ramo-buchon-frase.webp'
   },
   {
     id: 'ramo-gatito',
     title: 'Ramo Gatito de Autor',
     text: 'Girasoles frescos y tierno peluche gatito. Tendencia de la semana.',
-    image: 'assets/products/ramo-gatito.png'
+    image: 'assets/products/ramo-gatito.webp'
   }
 ];
 
